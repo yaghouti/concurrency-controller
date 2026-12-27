@@ -124,6 +124,26 @@ test('a raised limit starts waiting functions', async () => {
   assert.equal(running, 3);
 });
 
+for (const [from, to] of [
+  [1, 3],
+  [3, 1]
+]) {
+  test(`a limit changed from ${from} to ${to} while idle holds for later functions`, async () => {
+    const controller = new Controller(from);
+    let running = 0;
+    controller.setConcurrencyLimit(to);
+    await idle();
+    for (let i = 0; i < 5; i++) {
+      controller.add(() => {
+        running++;
+        return new Promise(() => {});
+      });
+    }
+    await idle();
+    assert.equal(running, to);
+  });
+}
+
 test('a lowered limit applies once running functions are done', async () => {
   const controller = new Controller(3);
   const gates = Array.from({ length: 6 }, () => deferred());

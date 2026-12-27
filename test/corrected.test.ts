@@ -163,11 +163,11 @@ for (const limit of ['Infinity', '1e9']) {
   test(`setConcurrencyLimit(${limit}) lifts the limit without running out of memory`, async () => {
     const started = await runInChild(
       `
+      process.on('exit', () => console.log(started));
       const controller = new Controller(1);
       let started = 0;
       for (let i = 0; i < 50; i++) controller.add(() => { started++; return new Promise(() => {}); });
       controller.setConcurrencyLimit(${limit});
-      setTimeout(() => console.log(started), 50);
     `,
       ['--max-old-space-size=64']
     );

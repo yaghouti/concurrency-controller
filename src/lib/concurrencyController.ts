@@ -11,9 +11,10 @@ type FinishHandler = (functionsResult: FunctionResult[]) => void;
 
 type AddCallback<R> = (error: unknown, result?: R) => void;
 
-type PromiseFormArgs<A extends unknown[]> = A extends [...infer Head, infer Last]
-  ? [...Head, Exclude<Last, AnyFunction>]
-  : A;
+type LastOf<T extends unknown[]> = T extends [...unknown[], infer Last] ? Last : T[number];
+
+type PromiseFormArgs<A extends unknown[], Passed extends A> =
+  Extract<LastOf<Passed>, Function> extends never ? A : Passed & never[];
 
 type WaitingFunction = {
   func: AnyFunction;
@@ -71,9 +72,9 @@ class ConcurrencyController {
     func: (...args: A) => R,
     ...args: [...A, AddCallback<Awaited<R>>]
   ): void;
-  add<A extends unknown[], R>(
+  add<A extends unknown[], R, Passed extends A>(
     func: (...args: A) => R,
-    ...args: PromiseFormArgs<A>
+    ...args: PromiseFormArgs<A, Passed>
   ): Promise<Awaited<R>>;
   add(func: AnyFunction, ...args: unknown[]): Promise<unknown> | void {
     if (typeof func !== 'function') {
