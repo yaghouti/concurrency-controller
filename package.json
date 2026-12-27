@@ -1,12 +1,27 @@
 {
   "name": "concurrency-controller",
-  "version": "0.0.2",
+  "version": "1.0.0",
   "description": "Invokes functions concurrently with a given degree of concurrency",
   "main": "index.js",
-  "engines": {
-    "node": ">=4.3.2"
+  "types": "index.d.ts",
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "lib"
+  ],
+  "scripts": {
+    "clean": "node -e \"for (const path of ['index.js', 'index.d.ts', 'lib', 'build']) fs.rmSync(path, { recursive: true, force: true })\"",
+    "prepare": "npm run clean && tsc",
+    "pretest": "npm run prepare && tsc -p tsconfig.test.json",
+    "test": "node --test build/kept.test.js build/corrected.test.js"
   },
-  "dependencies": {},
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.43",
+    "typescript": "5.9.3"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/yaghouti/concurrency-controller"
