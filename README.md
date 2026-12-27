@@ -121,7 +121,7 @@ The package is now written in TypeScript. These are the differences from 0.0.2:
 - Every `finish` call settles, and only once. Only the last call used to settle, or only the callback if there was one, and a callback was called again after each later batch. Call `finish` again for each batch.
 - A `finish` callback that throws does not stop the other `finish` calls.
 - An `add` callback that throws is called only once. It used to be called again with its own error. The error is now an unhandled rejection, which ends the process unless you handle it.
-- After an `add` callback throws, the entry in `finish` keeps the outcome of the function, and the limit still holds. The entry used to contain the error of the callback, and more functions than the limit could run.
+- After an `add` callback throws, the entry in `finish` keeps the outcome of the function, and the limit still holds. The entry used to contain the error of the callback, more functions than the limit could run, and `finish` could settle too early or never.
 - `setConcurrencyLimit` works with `Infinity` and very large numbers. It used to run out of memory.
 - The package no longer contains `test/test.js`.
 

@@ -130,11 +130,16 @@ test('an add callback that throws is called once and its error is an unhandled r
 test('an add callback that throws leaves the entry of its function unchanged', async () => {
   const entries = await runInChild(`
     process.on('unhandledRejection', () => {});
-    const controller = new Controller(1);
+    const controller = new Controller(2);
     controller.add(() => 1, () => { throw new Error('boom'); });
-    controller.finish().then((entries) => console.log(JSON.stringify(entries)));
+    controller.add(() => new Promise((resolve) => setTimeout(resolve, 20, 2)));
+    let printed = false;
+    controller.finish((entries) => {
+      if (!printed) console.log(JSON.stringify(entries));
+      printed = true;
+    });
   `);
-  assert.deepEqual(entries, [success(1)]);
+  assert.deepEqual(entries, [success(1), success(2)]);
 });
 
 test('the limit still holds after an add callback that throws', async () => {
