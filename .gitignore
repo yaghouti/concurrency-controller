@@ -63,3 +63,9 @@ package-lock.json
 
 # jet brains
 .idea
+
+# Compiled output
+/index.js
+/index.d.ts
+/lib/
+/build/
