@@ -37,7 +37,7 @@ export async function runInChild(script: string, nodeOptions: string[] = []): Pr
   const { stdout } = await promisify(execFile)(
     process.execPath,
     [...nodeOptions, '-e', `const Controller = require(process.argv[1]);${script}`, modulePath],
-    { timeout: 20000 }
+    { timeout: 20000, env: { ...process.env, FORCE_COLOR: '0' } }
   );
   return JSON.parse(stdout);
 }
